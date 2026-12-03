@@ -46,6 +46,10 @@ export default function ZoneLifecycleScreen() {
 
   const errMsg = (e: any) => e?.response?.data?.errors?.[0]?.message ?? e?.message ?? t('common.error');
 
+  const planLegacyId = zone?.plan?.legacy_id ?? '';
+  const planName = zone?.plan?.name ?? '';
+  const isEnterprise = planLegacyId === 'enterprise' || /enterprise/i.test(planName);
+
   const fetchData = useCallback(async () => {
     setError(null);
     try {
@@ -124,6 +128,10 @@ export default function ZoneLifecycleScreen() {
   };
 
   const toggleHold = async () => {
+    if (!isEnterprise) {
+      Alert.alert(t('zone_lifecycle.zone_hold'), t('zone_lifecycle.hold_enterprise_only'));
+      return;
+    }
     if (!zoneHold?.hold) {
       // Create hold
       try {
@@ -294,34 +302,47 @@ export default function ZoneLifecycleScreen() {
 
         {selectedTab === 'hold' && (
           <View>
-            <SectionHeader title={t('zone_lifecycle.zone_hold')} />
-            <Group>
-              <ToggleRow
-                icon={held ? 'lock' : 'lock-open'}
-                iconTone={held ? 'error' : 'neutral'}
-                title={held ? t('zone_lifecycle.hold_active') : t('zone_lifecycle.hold_inactive')}
-                subtitle={held ? t('zone_lifecycle.hold_active_desc') : t('zone_lifecycle.hold_inactive_desc')}
-                value={held}
-                onValueChange={toggleHold}
-                disabled={saving}
-              />
-              {held && (
-                <ValueRow
-                  label={t('zone_lifecycle.hold_details')}
-                  value={zoneHold?.hold_after ? `${t('zone_lifecycle.temp_disabled_until')} ${zoneHold.hold_after}` : t('zone_lifecycle.permanently_held')}
+            {!isEnterprise ? (
+              <>
+                <SectionHeader title={t('zone_lifecycle.zone_hold')} />
+                <EmptyState
+                  icon="lock"
+                  title={t('zone_lifecycle.hold_enterprise_only')}
+                  message={t('zone_lifecycle.hold_enterprise_only_desc')}
                 />
-              )}
-            </Group>
+              </>
+            ) : (
+              <>
+                <SectionHeader title={t('zone_lifecycle.zone_hold')} />
+                <Group>
+                  <ToggleRow
+                    icon={held ? 'lock' : 'lock-open'}
+                    iconTone={held ? 'error' : 'neutral'}
+                    title={held ? t('zone_lifecycle.hold_active') : t('zone_lifecycle.hold_inactive')}
+                    subtitle={held ? t('zone_lifecycle.hold_active_desc') : t('zone_lifecycle.hold_inactive_desc')}
+                    value={held}
+                    onValueChange={toggleHold}
+                    disabled={saving}
+                  />
+                  {held && (
+                    <ValueRow
+                      label={t('zone_lifecycle.hold_details')}
+                      value={zoneHold?.hold_after ? `${t('zone_lifecycle.temp_disabled_until')} ${zoneHold.hold_after}` : t('zone_lifecycle.permanently_held')}
+                    />
+                  )}
+                </Group>
 
-            <SectionHeader title={t('zone_lifecycle.hold_options')} />
-            <Group>
-              <ToggleRow
-                title={t('zone_lifecycle.include_subdomains')}
-                subtitle={t('zone_lifecycle.include_subdomains_desc')}
-                value={holdIncludeSubdomains}
-                onValueChange={setHoldIncludeSubdomains}
-              />
-            </Group>
+                <SectionHeader title={t('zone_lifecycle.hold_options')} />
+                <Group>
+                  <ToggleRow
+                    title={t('zone_lifecycle.include_subdomains')}
+                    subtitle={t('zone_lifecycle.include_subdomains_desc')}
+                    value={holdIncludeSubdomains}
+                    onValueChange={setHoldIncludeSubdomains}
+                  />
+                </Group>
+              </>
+            )}
           </View>
         )}
       </ScrollView>

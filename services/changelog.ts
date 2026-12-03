@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.13.1',
+    date: '2026-12-03',
+    highlights: [],
+    fixes: [
+      'Zone Hold no longer appears on zones that are not on an Enterprise plan, where tapping it only returned an error',
+    ],
+  },
+  {
     version: '1.13.0',
     date: '2026-11-21',
     highlights: [

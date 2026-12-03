@@ -1285,7 +1285,9 @@
     "include_subdomains": "Включить поддомены",
     "include_subdomains_desc": "Продлите запрет, чтобы заблокировать и субдомены.",
     "hold_created": "Удержание зоны успешно создано",
-    "hold_removed": "Удержание зоны успешно снято"
+    "hold_removed": "Удержание зоны успешно снято",
+    "hold_enterprise_only": "Zone Hold требует плана Enterprise",
+    "hold_enterprise_only_desc": "Zone Hold блокирует зону от случайного изменения или удаления. Он доступен только в зонах Enterprise, поэтому его нельзя включить в этой зоне."
   },
   "log_explorer": {
     "title": "Обозреватель журналов",

@@ -1285,7 +1285,9 @@
     "include_subdomains": "包括子域",
     "include_subdomains_desc": "将保留范围扩大到阻止子域",
     "hold_created": "区域保留创建成功",
-    "hold_removed": "区域保留已成功移除"
+    "hold_removed": "区域保留已成功移除",
+    "hold_enterprise_only": "区域保留需要 Enterprise 计划",
+    "hold_enterprise_only_desc": "区域保持锁定区域以防止意外更改或删除。它仅在 Enterprise 区域上可用，因此无法在此区域上启用。"
   },
   "log_explorer": {
     "title": "日志浏览器",

@@ -1285,7 +1285,9 @@
     "include_subdomains": "Inclure les sous-domaines",
     "include_subdomains_desc": "Prolongez la suspension pour bloquer également les sous-domaines",
     "hold_created": "Zone bloquée créée avec succès",
-    "hold_removed": "Le maintien de la zone a été supprimé avec succès"
+    "hold_removed": "Le maintien de la zone a été supprimé avec succès",
+    "hold_enterprise_only": "Zone Hold nécessite un forfait Enterprise",
+    "hold_enterprise_only_desc": "Zone Hold verrouille une zone contre toute modification ou suppression accidentelle. Il n'est disponible que sur les zones Enterprise, il ne peut donc pas être activé sur cette zone."
   },
   "log_explorer": {
     "title": "Explorateur de journaux",

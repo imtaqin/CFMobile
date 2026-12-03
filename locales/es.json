@@ -1274,7 +1274,9 @@
     "include_subdomains": "Incluir subdominios",
     "include_subdomains_desc": "Ampliar la retención para bloquear subdominios también",
     "hold_created": "Retención de zona creada exitosamente",
-    "hold_removed": "Retención de zona eliminada exitosamente"
+    "hold_removed": "Retención de zona eliminada exitosamente",
+    "hold_enterprise_only": "Zone Hold requiere un plan Enterprise",
+    "hold_enterprise_only_desc": "Zone Hold bloquea una zona contra cambios o eliminación accidentales. Solo está disponible en zonas Enterprise, por lo que no se puede habilitar en esta zona."
   },
   "wa": {
     "title": "Analítica Web",

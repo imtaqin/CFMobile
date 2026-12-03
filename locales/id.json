@@ -1274,7 +1274,9 @@
     "include_subdomains": "Sertakan Subdomain",
     "include_subdomains_desc": "Perpanjang penangguhan untuk memblokir subdomain juga",
     "hold_created": "Penahanan zona berhasil dibuat",
-    "hold_removed": "Penahanan zona berhasil dihapus"
+    "hold_removed": "Penahanan zona berhasil dihapus",
+    "hold_enterprise_only": "Zone Hold memerlukan paket Enterprise",
+    "hold_enterprise_only_desc": "Zone Hold mengunci zona terhadap perubahan atau penghapusan yang tidak disengaja. Ini hanya tersedia di zona Enterprise, sehingga tidak dapat diaktifkan di zona ini."
   },
   "wa": {
     "title": "Analisis Web",

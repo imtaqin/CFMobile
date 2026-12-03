@@ -1274,7 +1274,9 @@
     "include_subdomains": "Include Subdomains",
     "include_subdomains_desc": "Extend the hold to block subdomains as well",
     "hold_created": "Zone hold created successfully",
-    "hold_removed": "Zone hold removed successfully"
+    "hold_removed": "Zone hold removed successfully",
+    "hold_enterprise_only": "Zone Hold requires an Enterprise plan",
+    "hold_enterprise_only_desc": "Zone Hold locks a zone against accidental changes or deletion. It is only available on Enterprise zones, so it cannot be enabled on this zone."
   },
   "wa": {
     "title": "Web Analytics",

@@ -59,6 +59,7 @@ export interface Zone {
     currency: string;
     frequency: string;
     is_subscribed: boolean;
+    legacy_id?: string;
   };
   account: { id: string; name: string };
 }

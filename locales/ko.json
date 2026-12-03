@@ -1285,7 +1285,9 @@
     "include_subdomains": "하위 도메인 포함",
     "include_subdomains_desc": "하위 도메인도 차단하도록 보류 기간 연장",
     "hold_created": "영역 보류가 성공적으로 생성되었습니다.",
-    "hold_removed": "영역 보류가 성공적으로 제거되었습니다."
+    "hold_removed": "영역 보류가 성공적으로 제거되었습니다.",
+    "hold_enterprise_only": "Zone Hold에는 Enterprise 요금제가 필요합니다.",
+    "hold_enterprise_only_desc": "Zone Hold는 우발적인 변경이나 삭제로부터 영역을 잠급니다. Enterprise 영역에서만 사용할 수 있으므로 이 영역에서는 활성화할 수 없습니다."
   },
   "log_explorer": {
     "title": "로그 탐색기",

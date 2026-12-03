@@ -1285,7 +1285,9 @@
     "include_subdomains": "Alt Alan Adlarını Ekle",
     "include_subdomains_desc": "Alt alan adlarını da engellemek için bekletmeyi genişletin",
     "hold_created": "Bölge muhafazası başarıyla oluşturuldu",
-    "hold_removed": "Bölge tutma başarıyla kaldırıldı"
+    "hold_removed": "Bölge tutma başarıyla kaldırıldı",
+    "hold_enterprise_only": "Zone Hold bir Enterprise plan gerektirir",
+    "hold_enterprise_only_desc": "Bölge Tutma, bir bölgeyi yanlışlıkla değiştirilmeye veya silinmeye karşı kilitler. Yalnızca Enterprise bölgelerde kullanılabilir olduğundan bu bölgede etkinleştirilemez."
   },
   "log_explorer": {
     "title": "Günlük Gezgini",

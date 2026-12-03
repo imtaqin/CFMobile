@@ -1285,7 +1285,9 @@
     "include_subdomains": "Bao gồm tên miền phụ",
     "include_subdomains_desc": "Mở rộng thời gian giữ để chặn các tên miền phụ",
     "hold_created": "Giữ vùng được tạo thành công",
-    "hold_removed": "Đã xóa thành công vùng giữ"
+    "hold_removed": "Đã xóa thành công vùng giữ",
+    "hold_enterprise_only": "Zone Hold yêu cầu gói Enterprise",
+    "hold_enterprise_only_desc": "Giữ vùng khóa một vùng khỏi những thay đổi hoặc xóa vô tình. Nó chỉ khả dụng trên vùng Enterprise nên không thể bật trên vùng này."
   },
   "log_explorer": {
     "title": "Đăng nhập Explorer",

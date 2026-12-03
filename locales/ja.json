@@ -1285,7 +1285,9 @@
     "include_subdomains": "サブドメインを含める",
     "include_subdomains_desc": "保留を延長してサブドメインもブロックする",
     "hold_created": "ゾーンホールドが正常に作成されました",
-    "hold_removed": "ゾーンホールドが正常に解除されました"
+    "hold_removed": "ゾーンホールドが正常に解除されました",
+    "hold_enterprise_only": "ゾーンホールドには Enterprise プランが必要です",
+    "hold_enterprise_only_desc": "ゾーンホールドは、誤って変更または削除されないようにゾーンをロックします。これは Enterprise ゾーンでのみ使用できるため、このゾーンでは有効にすることができません。"
   },
   "log_explorer": {
     "title": "ログエクスプローラー",

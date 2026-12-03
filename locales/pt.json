@@ -1285,7 +1285,9 @@
     "include_subdomains": "Incluir subdomínios",
     "include_subdomains_desc": "Estenda a retenção para bloquear subdomínios também",
     "hold_created": "A retenção de zona foi criada com sucesso",
-    "hold_removed": "A retenção de zona foi removida com sucesso"
+    "hold_removed": "A retenção de zona foi removida com sucesso",
+    "hold_enterprise_only": "Zone Hold requer um plano Enterprise",
+    "hold_enterprise_only_desc": "Zone Hold bloqueia uma zona contra alterações ou exclusões acidentais. Está disponível apenas em zonas Empresariais, portanto não pode ser habilitado nesta zona."
   },
   "log_explorer": {
     "title": "Explorador de registros",

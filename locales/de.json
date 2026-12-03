@@ -1285,7 +1285,9 @@
     "include_subdomains": "Subdomains einschließen",
     "include_subdomains_desc": "Erweitern Sie den Hold, um auch Subdomains zu blockieren",
     "hold_created": "Zonensperre erfolgreich erstellt",
-    "hold_removed": "Zonensperre erfolgreich entfernt"
+    "hold_removed": "Zonensperre erfolgreich entfernt",
+    "hold_enterprise_only": "Für Zone Hold ist ein Enterprise-Plan erforderlich",
+    "hold_enterprise_only_desc": "Zone Hold sperrt eine Zone gegen versehentliche Änderungen oder Löschungen. Es ist nur in Enterprise-Zonen verfügbar und kann daher in dieser Zone nicht aktiviert werden."
   },
   "log_explorer": {
     "title": "Protokoll-Explorer",
