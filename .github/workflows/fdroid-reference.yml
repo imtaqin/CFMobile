@@ -1,0 +1,129 @@
+name: F-Droid reference APKs
+
+# Rebuilds the per-ABI foss reference APKs with the EXACT toolchain the F-Droid
+# build server uses (committed android/ project, JDK 21, build-tools 36.0.0,
+# NDK 27.1.12297006), so the published binaries reproduce against fdroiddata's
+# `binary:` verification. Signs with the foss release key and replaces the
+# assets on the v1.7.0-foss release.
+
+on:
+  workflow_dispatch:
+    inputs:
+      abis:
+        description: "Comma list of ABIs to build (armeabi-v7a,x86,arm64-v8a,x86_64)"
+        default: "armeabi-v7a,x86,arm64-v8a,x86_64"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - abi: armeabi-v7a
+            vc: 451
+          - abi: x86
+            vc: 452
+          - abi: arm64-v8a
+            vc: 453
+          - abi: x86_64
+            vc: 454
+    steps:
+      - name: Skip ABIs not requested
+        id: want
+        run: |
+          if echo "${{ github.event.inputs.abis }}" | tr ',' '\n' | grep -qx "${{ matrix.abi }}"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping ${{ matrix.abi }}"
+          fi
+
+      - name: Checkout tag v1.7.0-foss
+        if: steps.want.outputs.run == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: v1.7.0-foss
+
+      - name: Setup Node.js
+        if: steps.want.outputs.run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Java 21
+        if: steps.want.outputs.run == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Android SDK
+        if: steps.want.outputs.run == 'true'
+        uses: android-actions/setup-android@v3
+
+      - name: Install F-Droid toolchain (build-tools 36.0.0, platform 36, NDK, cmake)
+        if: steps.want.outputs.run == 'true'
+        run: |
+          yes | sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.22.1" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.1.12297006" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        if: steps.want.outputs.run == 'true'
+        run: npm ci
+
+      - name: Apply F-Droid recipe prebuild patches
+        if: steps.want.outputs.run == 'true'
+        run: |
+          # Build all Expo autolinked Android modules from source (FOSS + reproducible)
+          sed -i -e 's/"main":.*/&\n  "expo":{"autolinking":{"android":{"buildFromSource":[".*"]}}},/' package.json
+          # React Native gradle plugin: Java 17 -> 21
+          sed -i '/jvmToolchain/s/17/21/' node_modules/@react-native/gradle-plugin/*/build.gradle.kts
+          sed -i -e 's/JavaVersion.VERSION_17/JavaVersion.VERSION_21/g' -e 's/jvmToolchain(17)/jvmToolchain(21)/g' \
+            node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/JdkConfiguratorUtils.kt
+          # Match the build server's gradle JVM args / file encoding
+          printf '\norg.gradle.jvmargs=-Xms1g -Xmx5g -XX:+UseParallelGC -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1g\n' >> android/gradle.properties
+
+      - name: Decode keystore and apply release signing
+        if: steps.want.outputs.run == 'true'
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > android/app/upload.jks
+          node scripts/ci/apply-signing.js
+
+      - name: Build release APK (${{ matrix.abi }})
+        if: steps.want.outputs.run == 'true'
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon -PreactNativeArchitectures=${{ matrix.abi }} :app:assembleRelease
+
+      - name: Rename to reference asset name
+        if: steps.want.outputs.run == 'true'
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk \
+            "out/CloudFlareMobile-1.7.0-foss-${{ matrix.vc }}-${{ matrix.abi }}.apk"
+          ls -l out
+
+      - name: Upload build artifact
+        if: steps.want.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CloudFlareMobile-1.7.0-foss-${{ matrix.vc }}-${{ matrix.abi }}
+          path: out/*.apk
+          retention-days: 14
+
+      - name: Replace asset on v1.7.0-foss release
+        if: steps.want.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload v1.7.0-foss "out/CloudFlareMobile-1.7.0-foss-${{ matrix.vc }}-${{ matrix.abi }}.apk" --clobber
