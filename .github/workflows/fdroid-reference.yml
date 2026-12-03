@@ -65,6 +65,8 @@ jobs:
       - name: Setup Android SDK
         if: steps.want.outputs.run == 'true'
         uses: android-actions/setup-android@v3
+        with:
+          packages: ''
 
       - name: Install F-Droid toolchain (build-tools 36.0.0, platform 36, NDK, cmake)
         if: steps.want.outputs.run == 'true'
