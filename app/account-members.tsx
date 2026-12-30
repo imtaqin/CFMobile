@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { StyleSheet, View, ScrollView, RefreshControl, TouchableOpacity, Alert } from 'react-native';
 import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +16,14 @@ import { useAuth } from '@/contexts/auth';
 import { Spacing } from '@/constants/theme';
 import * as api from '@/services/cloudflare';
 import { AccountMember } from '@/services/types';
-import { AccountRole } from '@/services/cloudflare';
+import { AccountPermissionGroup, AccountResourceGroup, MemberPolicyInput } from '@/services/cloudflare';
+
+/** Read a resource group's scope key whether scope is an object or an array. */
+function scopeKey(g: AccountResourceGroup): string | undefined {
+  const s = g.scope as any;
+  if (Array.isArray(s)) return s[0]?.key;
+  return s?.key;
+}
 
 export default function AccountMembersScreen() {
   const { t } = useTranslation();
@@ -25,7 +32,8 @@ export default function AccountMembersScreen() {
   const { accountId } = useAuth();
 
   const [members, setMembers] = useState<AccountMember[]>([]);
-  const [roles, setRoles] = useState<AccountRole[]>([]);
+  const [groups, setGroups] = useState<AccountPermissionGroup[]>([]);
+  const [resourceGroups, setResourceGroups] = useState<AccountResourceGroup[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,10 +41,12 @@ export default function AccountMembersScreen() {
 
   const [showInvite, setShowInvite] = useState(false);
   const [email, setEmail] = useState('');
-  const [selectedRoleIds, setSelectedRoleIds] = useState<string[]>([]);
+  const [selectedGroupIds, setSelectedGroupIds] = useState<string[]>([]);
 
   const [editingMember, setEditingMember] = useState<AccountMember | null>(null);
-  const [editRoleIds, setEditRoleIds] = useState<string[]>([]);
+  const [editGroupIds, setEditGroupIds] = useState<string[]>([]);
+
+  const [filter, setFilter] = useState('');
 
   const errMsg = (e: any) => e?.response?.data?.errors?.[0]?.message ?? e?.message ?? 'Error';
 
@@ -44,13 +54,15 @@ export default function AccountMembersScreen() {
     if (!accountId) { setLoading(false); return; }
     setError(null);
     try {
-      const [mRes, rRes] = await Promise.allSettled([
+      const [mRes, pRes, rRes] = await Promise.allSettled([
         api.getAccountMembers(accountId),
-        api.getAccountRoles(accountId),
+        api.getAccountPermissionGroups(accountId, { per_page: 200 }),
+        api.getAccountResourceGroups(accountId, { per_page: 50 }),
       ]);
       if (mRes.status === 'fulfilled') setMembers(mRes.value.result ?? []);
       else setError(errMsg(mRes.reason));
-      if (rRes.status === 'fulfilled') setRoles(rRes.value.result ?? []);
+      if (pRes.status === 'fulfilled') setGroups(pRes.value.result ?? []);
+      if (rRes.status === 'fulfilled') setResourceGroups(rRes.value.result ?? []);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -59,22 +71,50 @@ export default function AccountMembersScreen() {
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
-  const toggleRole = (list: string[], id: string) =>
+  /** The account-wide resource group (scope key com.cloudflare.api.account.<id>). */
+  const accountScope = useMemo(() => {
+    if (!accountId) return undefined;
+    const wanted = `com.cloudflare.api.account.${accountId}`;
+    return resourceGroups.find((g) => scopeKey(g) === wanted)
+      ?? resourceGroups.find((g) => scopeKey(g)?.startsWith('com.cloudflare.api.account.'))
+      ?? resourceGroups[0];
+  }, [resourceGroups, accountId]);
+
+  /** Permission group ids a member currently has, flattened from their allow policies. */
+  const memberGroupIds = (m: AccountMember): string[] =>
+    (m.policies ?? [])
+      .filter((p) => p.access === 'allow')
+      .flatMap((p) => p.permission_groups.map((g) => g.id));
+
+  const groupName = (id: string) => groups.find((g) => g.id === id)?.name ?? id;
+
+  const canAssign = groups.length > 0 && !!accountScope;
+
+  const toggle = (list: string[], id: string) =>
     list.includes(id) ? list.filter((r) => r !== id) : [...list, id];
+
+  const buildPolicies = (ids: string[]): MemberPolicyInput[] => [
+    {
+      access: 'allow',
+      permission_groups: ids.map((id) => ({ id })),
+      resource_groups: [{ id: accountScope!.id }],
+    },
+  ];
 
   const openInvite = () => {
     setEmail('');
-    setSelectedRoleIds([]);
+    setSelectedGroupIds([]);
+    setFilter('');
     setShowInvite(true);
   };
 
   const submitInvite = async () => {
-    if (!accountId) return;
+    if (!accountId || !canAssign) return;
     const e = email.trim();
-    if (!e || selectedRoleIds.length === 0) return;
+    if (!e || selectedGroupIds.length === 0) return;
     setSaving(true);
     try {
-      const res = await api.inviteAccountMember(accountId, { email: e, roles: selectedRoleIds });
+      const res = await api.inviteAccountMemberWithPolicies(accountId, { email: e, policies: buildPolicies(selectedGroupIds) });
       if (res.result) setMembers((prev) => [...prev, res.result]);
       setShowInvite(false);
     } catch (err: any) {
@@ -86,16 +126,16 @@ export default function AccountMembersScreen() {
 
   const openEdit = (member: AccountMember) => {
     setEditingMember(member);
-    setEditRoleIds(member.roles.map((r) => r.id));
+    setEditGroupIds(memberGroupIds(member));
+    setFilter('');
   };
 
   const submitEdit = async () => {
-    if (!accountId || !editingMember) return;
-    const chosen = roles.filter((r) => editRoleIds.includes(r.id));
-    if (chosen.length === 0) return;
+    if (!accountId || !editingMember || !canAssign) return;
+    if (editGroupIds.length === 0) return;
     setSaving(true);
     try {
-      const res = await api.updateAccountMemberRoles(accountId, editingMember.id, chosen);
+      const res = await api.updateAccountMemberPolicies(accountId, editingMember.id, buildPolicies(editGroupIds));
       if (res.result) setMembers((prev) => prev.map((m) => (m.id === editingMember.id ? res.result : m)));
       setEditingMember(null);
     } catch (err: any) {
@@ -125,25 +165,48 @@ export default function AccountMembersScreen() {
     ]);
   };
 
-  /** Multi-select role list shared by the invite and edit sheets. */
-  const renderRoles = (selected: string[], onToggle: (id: string) => void) => (
-    <Group style={styles.roles}>
-      {roles.map((r) => (
-        <ListRow
-          key={r.id}
-          title={r.name}
-          subtitle={r.description}
-          onPress={() => onToggle(r.id)}
-          chevron={false}
-          trailing={
-            selected.includes(r.id)
-              ? <Icon name="check-circle" size={18} color={colors.primary} />
-              : <View style={styles.checkSpace} />
-          }
+  /** Label a member by its permission groups, falling back to legacy roles. */
+  const memberSubtitle = (m: AccountMember): string => {
+    const ids = memberGroupIds(m);
+    if (ids.length) return ids.map(groupName).join(', ');
+    if (m.roles?.length) return m.roles.map((r) => r.name).join(', ');
+    return t('account_members.no_access');
+  };
+
+  /** Multi-select permission-group list shared by the invite and edit sheets. */
+  const renderGroups = (selected: string[], onToggle: (id: string) => void) => {
+    const q = filter.trim().toLowerCase();
+    const shown = q
+      ? groups.filter((g) => (g.name ?? g.id).toLowerCase().includes(q) || (g.meta?.category ?? '').toLowerCase().includes(q))
+      : groups;
+    return (
+      <>
+        <Field
+          placeholder={t('account_members.filter_permissions')}
+          value={filter}
+          onChangeText={setFilter}
+          autoCapitalize="none"
+          autoCorrect={false}
         />
-      ))}
-    </Group>
-  );
+        <Group style={styles.roles}>
+          {shown.slice(0, 200).map((g) => (
+            <ListRow
+              key={g.id}
+              title={g.name ?? g.id}
+              subtitle={g.meta?.category}
+              onPress={() => onToggle(g.id)}
+              chevron={false}
+              trailing={
+                selected.includes(g.id)
+                  ? <Icon name="check-circle" size={18} color={colors.primary} />
+                  : <View style={styles.checkSpace} />
+              }
+            />
+          ))}
+        </Group>
+      </>
+    );
+  };
 
   if (loading) {
     return (
@@ -167,6 +230,7 @@ export default function AccountMembersScreen() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchAll(); }} tintColor={colors.primary} />}
         >
           {error && <Banner message={error} />}
+          {!error && !canAssign && <Banner message={t('account_members.no_permission_groups')} />}
 
           <SectionHeader title={t('account_members.members')} />
           {members.length === 0 && !error ? (
@@ -177,8 +241,9 @@ export default function AccountMembersScreen() {
                 <ListRow
                   icon="user"
                   title={m.user?.email ?? m.id}
-                  subtitle={m.roles.map((r) => r.name).join(', ')}
-                  onPress={() => openEdit(m)}
+                  subtitle={memberSubtitle(m)}
+                  onPress={() => canAssign && openEdit(m)}
+                  chevron={canAssign}
                   trailing={
                     <View style={styles.trailing}>
                       <Badge
@@ -201,7 +266,7 @@ export default function AccountMembersScreen() {
           )}
         </ScrollView>
 
-        <Fab label={t('account_members.invite_member')} onPress={openInvite} />
+        {canAssign && <Fab label={t('account_members.invite_member')} onPress={openInvite} />}
       </View>
 
       {/* Invite */}
@@ -214,7 +279,7 @@ export default function AccountMembersScreen() {
             title={t('account_members.send_invite')}
             onPress={submitInvite}
             loading={saving}
-            disabled={!email.trim() || selectedRoleIds.length === 0}
+            disabled={!email.trim() || selectedGroupIds.length === 0}
           />
         }
       >
@@ -228,26 +293,26 @@ export default function AccountMembersScreen() {
           keyboardType="email-address"
         />
 
-        <FieldLabel>{t('account_members.roles')}</FieldLabel>
-        {renderRoles(selectedRoleIds, (id) => setSelectedRoleIds((prev) => toggleRole(prev, id)))}
+        <FieldLabel>{t('account_members.permissions')}</FieldLabel>
+        {renderGroups(selectedGroupIds, (id) => setSelectedGroupIds((prev) => toggle(prev, id)))}
       </Sheet>
 
-      {/* Edit roles */}
+      {/* Edit access */}
       <Sheet
         visible={!!editingMember}
         onClose={() => setEditingMember(null)}
-        title={editingMember?.user?.email ?? t('account_members.edit_roles')}
+        title={editingMember?.user?.email ?? t('account_members.edit_access')}
         footer={
           <Button
             title={t('common.save')}
             onPress={submitEdit}
             loading={saving}
-            disabled={editRoleIds.length === 0}
+            disabled={editGroupIds.length === 0}
           />
         }
       >
-        <FieldLabel>{t('account_members.roles')}</FieldLabel>
-        {renderRoles(editRoleIds, (id) => setEditRoleIds((prev) => toggleRole(prev, id)))}
+        <FieldLabel>{t('account_members.permissions')}</FieldLabel>
+        {renderGroups(editGroupIds, (id) => setEditGroupIds((prev) => toggle(prev, id)))}
       </Sheet>
     </>
   );

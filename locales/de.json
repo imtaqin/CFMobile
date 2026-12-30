@@ -949,7 +949,12 @@
     "remove_title": "Mitglied entfernen",
     "remove_confirm": "{{email}} aus diesem Konto entfernen?",
     "status_accepted": "Aktiv",
-    "status_pending": "Ausstehend"
+    "status_pending": "Ausstehend",
+    "permissions": "Berechtigungen",
+    "edit_access": "Zugriff bearbeiten",
+    "no_access": "Kein Zugang",
+    "filter_permissions": "Berechtigungen filtern",
+    "no_permission_groups": "Ihr API-Token kann die Berechtigungsgruppen dieses Kontos nicht auflisten, daher kann der Mitgliederzugriff hier nicht geändert werden."
   },
   "api_tokens": {
     "title": "API-Tokens",

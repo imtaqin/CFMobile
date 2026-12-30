@@ -949,7 +949,12 @@
     "remove_title": "Hapus Anggota",
     "remove_confirm": "Hapus {{email}} dari akun ini?",
     "status_accepted": "Aktif",
-    "status_pending": "Tertunda"
+    "status_pending": "Tertunda",
+    "permissions": "Izin",
+    "edit_access": "Sunting Akses",
+    "no_access": "Tidak ada akses",
+    "filter_permissions": "Izin filter",
+    "no_permission_groups": "Token API Anda tidak dapat mencantumkan grup izin akun ini, sehingga akses anggota tidak dapat diubah di sini."
   },
   "api_tokens": {
     "title": "Token API",

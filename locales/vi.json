@@ -949,7 +949,12 @@
     "remove_title": "Xóa thành viên",
     "remove_confirm": "Xóa {{email}} khỏi tài khoản này?",
     "status_accepted": "Tích cực",
-    "status_pending": "Chưa giải quyết"
+    "status_pending": "Chưa giải quyết",
+    "permissions": "Quyền",
+    "edit_access": "Chỉnh sửa quyền truy cập",
+    "no_access": "Không có quyền truy cập",
+    "filter_permissions": "Quyền lọc",
+    "no_permission_groups": "Mã thông báo API của bạn không thể liệt kê các nhóm quyền của tài khoản này, vì vậy quyền truy cập của thành viên không thể thay đổi tại đây."
   },
   "api_tokens": {
     "title": "Mã thông báo API",

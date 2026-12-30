@@ -81,6 +81,39 @@ describe('Accounts', () => {
     expect(res.result).toEqual(groups);
   });
 
+  it('inviteAccountMemberWithPolicies posts email and policies', async () => {
+    const policies = [
+      { access: 'allow' as const, permission_groups: [{ id: 'pg1' }], resource_groups: [{ id: 'rg1' }] },
+    ];
+    const member = { id: 'm3', user: { email: 'p@example.com' }, status: 'pending', policies };
+    server.use(
+      rest.post(`${API_BASE}/accounts/${accountId}/members`, async (req, res, ctx) => {
+        expect(await req.json()).toEqual({ email: 'p@example.com', policies });
+        return res(ctx.json(cfResponse(member)));
+      })
+    );
+
+    const res = await api.inviteAccountMemberWithPolicies(accountId, { email: 'p@example.com', policies });
+    expect(res.result).toEqual(member);
+  });
+
+  it('updateAccountMemberPolicies puts { policies } (no policy id sent)', async () => {
+    const policies = [
+      { access: 'allow' as const, permission_groups: [{ id: 'pg1' }, { id: 'pg2' }], resource_groups: [{ id: 'rg1' }] },
+    ];
+    server.use(
+      rest.put(`${API_BASE}/accounts/${accountId}/members/m1`, async (req, res, ctx) => {
+        const body = await req.json();
+        expect(body).toEqual({ policies });
+        expect(body.policies[0].id).toBeUndefined();
+        return res(ctx.json(cfResponse({ id: 'm1', policies })));
+      })
+    );
+
+    const res = await api.updateAccountMemberPolicies(accountId, 'm1', policies);
+    expect((res.result as any).id).toBe('m1');
+  });
+
   it('inviteAccountMember posts email, roles and status', async () => {
     const invite = { email: 'new@example.com', roles: ['r1'], status: 'pending' as const };
     const member = { id: 'm2', user: { email: invite.email }, status: 'pending', roles: ['r1'] };
