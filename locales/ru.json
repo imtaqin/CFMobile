@@ -949,7 +949,12 @@
     "remove_title": "Удалить участника",
     "remove_confirm": "Удалить {{email}} из этой учетной записи?",
     "status_accepted": "Активный",
-    "status_pending": "В ожидании"
+    "status_pending": "В ожидании",
+    "permissions": "Разрешения",
+    "edit_access": "Редактировать доступ",
+    "no_access": "Нет доступа",
+    "filter_permissions": "Фильтровать разрешения",
+    "no_permission_groups": "Ваш токен API не может содержать список групп разрешений этой учетной записи, поэтому здесь нельзя изменить доступ участников."
   },
   "api_tokens": {
     "title": "API-токены",

@@ -949,7 +949,12 @@
     "remove_title": "删除会员",
     "remove_confirm": "从此帐户中删除 {{email}} 吗？",
     "status_accepted": "积极的",
-    "status_pending": "待办的"
+    "status_pending": "待办的",
+    "permissions": "权限",
+    "edit_access": "编辑访问权限",
+    "no_access": "无法访问",
+    "filter_permissions": "过滤权限",
+    "no_permission_groups": "您的 API 令牌无法列出此帐户的权限组，因此无法在此处更改成员访问权限。"
   },
   "api_tokens": {
     "title": "API令牌",

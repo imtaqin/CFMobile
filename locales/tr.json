@@ -949,7 +949,12 @@
     "remove_title": "Üyeyi Kaldır",
     "remove_confirm": "{{email}} bu hesaptan kaldırılsın mı?",
     "status_accepted": "Aktif",
-    "status_pending": "Askıda olması"
+    "status_pending": "Askıda olması",
+    "permissions": "İzinler",
+    "edit_access": "Erişimi Düzenle",
+    "no_access": "Erişim yok",
+    "filter_permissions": "İzinleri filtrele",
+    "no_permission_groups": "API belirteciniz bu hesabın izin gruplarını listeleyemediğinden üye erişimi buradan değiştirilemez."
   },
   "api_tokens": {
     "title": "API Belirteçleri",

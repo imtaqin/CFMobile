@@ -949,7 +949,12 @@
     "remove_title": "Remover membro",
     "remove_confirm": "Remover {{email}} desta conta?",
     "status_accepted": "Ativo",
-    "status_pending": "Pendente"
+    "status_pending": "Pendente",
+    "permissions": "Permissões",
+    "edit_access": "Editar acesso",
+    "no_access": "Sem acesso",
+    "filter_permissions": "Filtrar permissões",
+    "no_permission_groups": "Seu token de API não pode listar os grupos de permissão desta conta, portanto, o acesso dos membros não pode ser alterado aqui."
   },
   "api_tokens": {
     "title": "Tokens de API",

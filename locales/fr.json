@@ -949,7 +949,12 @@
     "remove_title": "Supprimer un membre",
     "remove_confirm": "Supprimer {{email}} de ce compte ?",
     "status_accepted": "Actif",
-    "status_pending": "En attente"
+    "status_pending": "En attente",
+    "permissions": "Autorisations",
+    "edit_access": "Modifier l'accès",
+    "no_access": "Pas d'accès",
+    "filter_permissions": "Filtrer les autorisations",
+    "no_permission_groups": "Votre jeton API ne peut pas répertorier les groupes d'autorisations de ce compte, l'accès des membres ne peut donc pas être modifié ici."
   },
   "api_tokens": {
     "title": "Jetons API",

@@ -949,7 +949,12 @@
     "remove_title": "회원 삭제",
     "remove_confirm": "이 계정에서 {{email}}를 제거하시겠습니까?",
     "status_accepted": "활동적인",
-    "status_pending": "보류 중"
+    "status_pending": "보류 중",
+    "permissions": "권한",
+    "edit_access": "액세스 편집",
+    "no_access": "접근 불가",
+    "filter_permissions": "권한 필터링",
+    "no_permission_groups": "귀하의 API 토큰은 이 계정의 권한 그룹을 나열할 수 없으므로 여기서 회원 액세스를 변경할 수 없습니다."
   },
   "api_tokens": {
     "title": "API 토큰",

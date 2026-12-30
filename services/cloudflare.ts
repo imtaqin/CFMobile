@@ -408,6 +408,43 @@ export async function inviteAccountMember(accountId: string, invite: {
 }
 
 /**
+ * A member access policy, as sent on create/update. The policy `id` is readonly
+ * in the schema (response-only), so it is omitted here; `permission_groups` and
+ * `resource_groups` each carry only the referenced group's `id`.
+ */
+export interface MemberPolicyInput {
+  access: 'allow' | 'deny';
+  permission_groups: { id: string }[];
+  resource_groups: { id: string }[];
+}
+
+/**
+ * Invite a member using the policies model (the supported path now the Account
+ * Roles API is deprecated). Each policy grants its permission groups over the
+ * referenced resource groups — use the account-wide resource group (the one
+ * whose scope key is `com.cloudflare.api.account.<id>`) for account-wide access.
+ */
+export async function inviteAccountMemberWithPolicies(accountId: string, invite: {
+  email: string;
+  policies: MemberPolicyInput[];
+  status?: 'accepted' | 'pending';
+}): Promise<CFResponse<AccountMember>> {
+  return post(`/accounts/${accountId}/members`, invite);
+}
+
+/**
+ * Replace a member's access with the given policies. Like the roles PUT, this
+ * replaces the whole policy set, so pass every policy the member should keep.
+ */
+export async function updateAccountMemberPolicies(
+  accountId: string,
+  memberId: string,
+  policies: MemberPolicyInput[]
+): Promise<CFResponse<AccountMember>> {
+  return put(`/accounts/${accountId}/members/${memberId}`, { policies });
+}
+
+/**
  * Update takes full role objects, not just IDs — pass the AccountRole entries
  * the member should have (from getAccountRoles), not a list of strings.
  */

@@ -949,7 +949,12 @@
     "remove_title": "メンバーの削除",
     "remove_confirm": "このアカウントから {{email}} を削除しますか?",
     "status_accepted": "アクティブ",
-    "status_pending": "保留中"
+    "status_pending": "保留中",
+    "permissions": "権限",
+    "edit_access": "編集アクセス権",
+    "no_access": "アクセス不可",
+    "filter_permissions": "フィルタ権限",
+    "no_permission_groups": "API トークンではこのアカウントの権限グループをリストできないため、ここでメンバー アクセスを変更することはできません。"
   },
   "api_tokens": {
     "title": "APIトークン",

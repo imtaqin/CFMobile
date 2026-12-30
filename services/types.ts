@@ -197,9 +197,22 @@ export interface ZoneSetting {
   editable: boolean;
 }
 
+export interface MemberPolicyGroupRef {
+  id: string;
+  name?: string;
+}
+
+export interface MemberPolicy {
+  id?: string;
+  access: 'allow' | 'deny';
+  permission_groups: MemberPolicyGroupRef[];
+  resource_groups: MemberPolicyGroupRef[];
+}
+
 export interface AccountMember {
   id: string;
   user: { id: string; email: string; first_name: string | null; last_name: string | null };
   status: string;
   roles: { id: string; name: string; description: string }[];
+  policies?: MemberPolicy[];
 }
