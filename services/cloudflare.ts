@@ -64,10 +64,22 @@ async function ensureFreshToken(): Promise<void> {
 }
 
 /** Requests carry whether they took a rate-limit slot, and how often they were retried. */
-type GatedConfig = InternalAxiosRequestConfig & { _cfGated?: boolean; _cfRetries?: number };
+type GatedConfig = InternalAxiosRequestConfig & {
+  _cfGated?: boolean;
+  _cfRetries?: number;
+  _cfNetRetries?: number;
+};
 
 /** How often one request may be sent again after a 429. */
 const MAX_RETRIES = 2;
+
+/** How often an idempotent read may be sent again after a transient network failure. */
+const MAX_NET_RETRIES = 2;
+
+/** True when the request never reached a reply: offline, DNS/TLS hiccup, or timeout. */
+function isTransientNetworkError(error: any): boolean {
+  return !error?.response && (error?.code === 'ECONNABORTED' || error?.code === 'ERR_NETWORK' || error?.request != null || error?.message === 'Network Error' || error?.message === 'Network request failed');
+}
 
 /** Give back the slot this request took, exactly once. */
 function releaseSlot(config?: GatedConfig): void {
@@ -129,6 +141,22 @@ function createClient(config: AuthConfig): AxiosInstance {
           cfg._cfRetries = (cfg._cfRetries ?? 0) + 1;
           // Going back through the request interceptor waits out the cooldown just set.
           return instance.request(cfg);
+        }
+      }
+
+      // A reply never came back (offline, flaky signal, DNS/TLS blip, timeout).
+      // The request may not have reached Cloudflare at all, so only reads are
+      // safe to send again — retrying a POST/PATCH could apply a change twice.
+      // Short backoff, then retry; the user sees "Network request failed" only
+      // if the connection is still down after that, which is the signal worth
+      // surfacing (and the one that fills the support inbox when it fires early).
+      if (cfg && isTransientNetworkError(error)) {
+        const method = String(cfg.method ?? 'get').toLowerCase();
+        const idempotent = method === 'get' || method === 'head';
+        if (idempotent && (cfg._cfNetRetries ?? 0) < MAX_NET_RETRIES) {
+          cfg._cfNetRetries = (cfg._cfNetRetries ?? 0) + 1;
+          const backoff = 400 * cfg._cfNetRetries; // 400ms, then 800ms
+          return new Promise((resolve) => setTimeout(resolve, backoff)).then(() => instance.request(cfg));
         }
       }
 
@@ -306,8 +334,68 @@ export interface AccountRole {
   permissions: unknown;
 }
 
+/**
+ * @deprecated Cloudflare deprecated the Account Roles API on 2026-07-21 (no EOL
+ * date yet) in favour of Permission Groups — see `getAccountPermissionGroups`.
+ * Still works today, and member invite/update still accept role IDs, so this is
+ * kept for backward compatibility until the member write path moves to policies.
+ */
 export async function getAccountRoles(accountId: string): Promise<CFResponse<AccountRole[]>> {
   return get(`/accounts/${accountId}/roles`);
+}
+
+export interface PermissionGroupMeta {
+  category?: string;
+  description?: string;
+  label?: string;
+  scopes?: string;
+  editable?: string;
+  deprecated?: string;
+  eol_at?: string;
+  visibility?: string;
+}
+
+export interface AccountPermissionGroup {
+  id: string;
+  name?: string;
+  meta?: PermissionGroupMeta;
+}
+
+/**
+ * List the account's IAM permission groups — the supported replacement for the
+ * deprecated Account Roles API. These are the grants that a member access
+ * policy references (`policies[].permission_groups[].id`).
+ */
+export async function getAccountPermissionGroups(
+  accountId: string,
+  params?: { name?: string; label?: string; page?: number; per_page?: number }
+): Promise<CFResponse<AccountPermissionGroup[]>> {
+  return get(`/accounts/${accountId}/iam/permission_groups`, params);
+}
+
+export interface ResourceGroupScope {
+  key: string;
+  objects?: unknown[];
+}
+
+export interface AccountResourceGroup {
+  id: string;
+  name?: string;
+  scope: ResourceGroupScope | ResourceGroupScope[];
+  meta?: Record<string, unknown>;
+}
+
+/**
+ * List the account's IAM resource groups. A member access policy scopes its
+ * permission groups to one of these (`policies[].resource_groups[].id`); the
+ * account-wide group is the one whose `scope.key` is
+ * `com.cloudflare.api.account.<account_id>`.
+ */
+export async function getAccountResourceGroups(
+  accountId: string,
+  params?: { name?: string; page?: number; per_page?: number }
+): Promise<CFResponse<AccountResourceGroup[]>> {
+  return get(`/accounts/${accountId}/iam/resource_groups`, params);
 }
 
 /** Invite takes role IDs; the response member reflects the full role objects. */

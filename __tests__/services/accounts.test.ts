@@ -56,6 +56,31 @@ describe('Accounts', () => {
     expect(res.result).toEqual(roles);
   });
 
+  it('getAccountPermissionGroups hits GET /accounts/:id/iam/permission_groups', async () => {
+    const groups = [{ id: 'pg1', name: 'DNS Write', meta: { category: 'DNS', scopes: 'com.cloudflare.api.account.zone' } }];
+    server.use(
+      rest.get(`${API_BASE}/accounts/${accountId}/iam/permission_groups`, (req, res, ctx) => {
+        expect(req.url.searchParams.get('name')).toBe('DNS');
+        return res(ctx.json(cfResponse(groups)));
+      })
+    );
+
+    const res = await api.getAccountPermissionGroups(accountId, { name: 'DNS' });
+    expect(res.result).toEqual(groups);
+  });
+
+  it('getAccountResourceGroups hits GET /accounts/:id/iam/resource_groups', async () => {
+    const groups = [
+      { id: 'rg1', name: `com.cloudflare.api.account.${accountId}`, scope: { key: `com.cloudflare.api.account.${accountId}`, objects: [{}] } },
+    ];
+    server.use(
+      rest.get(`${API_BASE}/accounts/${accountId}/iam/resource_groups`, (_req, res, ctx) => res(ctx.json(cfResponse(groups))))
+    );
+
+    const res = await api.getAccountResourceGroups(accountId);
+    expect(res.result).toEqual(groups);
+  });
+
   it('inviteAccountMember posts email, roles and status', async () => {
     const invite = { email: 'new@example.com', roles: ['r1'], status: 'pending' as const };
     const member = { id: 'm2', user: { email: invite.email }, status: 'pending', roles: ['r1'] };
